@@ -1,0 +1,9 @@
+{
+  "name": "crypto-edge-pro",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "cd server && npm install",
+    "start": "cd server && node index.js"
+  }
+}
