@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CryptoEdge Pro — Análisis Técnico</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{
   --bg:#090e1a;--surface:#0f172a;--card:#141e33;--border:#1e2d4a;
   --text:#e2e8f0;--muted:#64748b;--blue:#3b82f6;--green:#00e5a0;
   --red:#ff4757;--yellow:#ffb800;--purple:#7b5bff;
-  --glow-b:rgba(59,130,246,.08);--glow-g:rgba(0,229,160,.08);
-  --glow-r:rgba(255,71,87,.08);
+  --glow-b:rgba(59,130,246,.08);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh}
 
-/* ── Lock Screen ─────────────────────────────────────────────── */
+/* Lock */
 #lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999}
 .lock-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px 32px;width:min(360px,90vw);text-align:center}
 .lock-icon{font-size:3rem;margin-bottom:16px}
@@ -28,33 +28,48 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-h
 .lock-btn:hover{opacity:.85}
 .lock-err{color:var(--red);font-size:.82rem;margin-top:10px;min-height:18px}
 
-/* ── Layout ──────────────────────────────────────────────────── */
+/* Layout */
 .app{display:none;flex-direction:column;min-height:100vh}
 header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
 .logo{font-family:'Space Grotesk';font-weight:700;font-size:1.2rem;color:var(--blue)}
 .logo span{color:var(--text)}
 header button{margin-left:auto;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:.78rem;cursor:pointer;transition:all .2s}
 header button:hover{border-color:var(--blue);color:var(--blue)}
+main{flex:1;padding:20px;max-width:1400px;margin:0 auto;width:100%}
 
-main{flex:1;padding:20px;max-width:1280px;margin:0 auto;width:100%}
-.search-row{display:flex;gap:10px;margin-bottom:24px}
-.search-input{flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 16px;font-size:1rem;outline:none}
+.search-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-input{flex:1;min-width:180px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 16px;font-size:1rem;outline:none}
 .search-input:focus{border-color:var(--blue)}
+.calc-select{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 14px;font-size:.85rem;outline:none}
 .btn-primary{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:12px 24px;font-weight:600;cursor:pointer;white-space:nowrap;transition:opacity .2s}
 .btn-primary:hover{opacity:.85}
 .btn-primary:disabled{opacity:.5;cursor:default}
 
+/* Chart Section */
+.chart-section{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.chart-topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.chart-title{font-family:'Space Grotesk';font-weight:700;font-size:.9rem}
+#live-badge{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:5px;background:rgba(0,229,160,.1);color:var(--green);letter-spacing:.5px}
+.chart-toggle{display:flex;align-items:center;gap:4px;font-size:.7rem;cursor:pointer;user-select:none;padding:3px 8px;border-radius:5px;border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:all .2s}
+.chart-toggle input{display:none}
+.chart-toggle.active{color:var(--text);border-color:var(--blue)}
+.chart-wrap{position:relative}
+#chart-main{height:420px;width:100%}
+@media(max-width:600px){#chart-main{height:280px}}
+.chart-legend{position:absolute;top:8px;left:8px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:5}
+.leg-item{font-size:.68rem;background:rgba(9,14,26,.75);padding:3px 7px;border-radius:4px;white-space:nowrap}
+
+/* Grid */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
 
-/* ── Cards ───────────────────────────────────────────────────── */
+/* Cards */
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:16px}
 .card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
 .card-title{font-family:'Space Grotesk';font-weight:700;font-size:.95rem}
 .card-body{padding:16px 18px}
 
-/* ── Price Hero ──────────────────────────────────────────────── */
-.price-hero{padding:20px 18px}
+/* Price Hero */
 .ph-sym{font-family:'Space Grotesk';font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:4px}
 .ph-price{font-family:'Space Grotesk';font-size:2.4rem;font-weight:700;line-height:1}
 .ph-change{font-size:.9rem;font-weight:600;padding:4px 10px;border-radius:6px;display:inline-block;margin-top:8px}
@@ -65,14 +80,14 @@ main{flex:1;padding:20px;max-width:1280px;margin:0 auto;width:100%}
 .ph-stat-label{font-size:.63rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
 .ph-stat-val{font-family:'Space Grotesk';font-weight:600;font-size:.9rem}
 
-/* ── Indicators grid ─────────────────────────────────────────── */
+/* Indicators */
 .ind-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ind-item{background:var(--surface);border-radius:8px;padding:10px 12px}
 .ind-name{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
 .ind-val{font-family:'Space Grotesk';font-weight:600;font-size:.92rem}
 .ind-sig{font-size:.68rem;font-weight:700;margin-top:2px}
 
-/* ── Moving Averages ─────────────────────────────────────────── */
+/* Moving Averages */
 .ma-row{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
 .ma-row:last-child{border-bottom:none}
 .ma-name{font-size:.72rem;color:var(--muted);font-weight:600;width:58px}
@@ -80,7 +95,7 @@ main{flex:1;padding:20px;max-width:1280px;margin:0 auto;width:100%}
 .ma-diff{font-family:'Space Grotesk';font-size:.72rem;font-weight:600;width:72px;text-align:right}
 .ma-signal{font-size:.65rem;font-weight:700;width:54px;text-align:right;padding:2px 6px;border-radius:4px}
 
-/* ── S/R rows ────────────────────────────────────────────────── */
+/* S/R */
 .sr-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
 .sr-row:last-child{border-bottom:none}
 .sr-label{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap}
@@ -90,7 +105,7 @@ main{flex:1;padding:20px;max-width:1280px;margin:0 auto;width:100%}
 .sr-price{font-family:'Space Grotesk';font-weight:600;font-size:.88rem;flex:1;text-align:right}
 .sr-dist{font-family:'Space Grotesk';font-size:.72rem;font-weight:600;width:60px;text-align:right}
 
-/* ── Tags & signals ──────────────────────────────────────────── */
+/* Tags */
 .tag{font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.5px}
 .tag-bullish{background:rgba(0,229,160,.12);color:var(--green)}
 .tag-bearish{background:rgba(255,71,87,.1);color:var(--red)}
@@ -99,31 +114,29 @@ main{flex:1;padding:20px;max-width:1280px;margin:0 auto;width:100%}
 .sig-sell{color:var(--red)}
 .sig-neutral{color:var(--yellow)}
 
-/* ── SL/TP calc ──────────────────────────────────────────────── */
+/* SLTP */
 .calc-row{display:flex;gap:10px;flex-wrap:wrap}
 .calc-input{flex:1;min-width:110px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 12px;font-size:.85rem;outline:none}
 .calc-input:focus{border-color:var(--blue)}
-.calc-select{flex:1;min-width:110px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 12px;font-size:.85rem;outline:none}
 .calc-result{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .calc-box{background:var(--surface);border-radius:8px;padding:10px 12px}
 .calc-box-label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
 .calc-box-val{font-family:'Space Grotesk';font-weight:700;font-size:.95rem}
 
-/* ── AI Panel ────────────────────────────────────────────────── */
+/* AI Panel */
 .ai-panel{background:var(--card);border:1px solid var(--border);border-radius:14px}
 .ai-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
 .ai-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 .ai-body{padding:18px;min-height:160px}
-.ai-placeholder{color:var(--muted);font-size:.85rem;text-align:center;padding:40px 0}
-.ai-content p{font-size:.88rem;line-height:1.7;color:var(--text)}
+.ai-content p{font-size:.88rem;line-height:1.7}
 .ai-content p+p{margin-top:10px}
 
-/* ── Spinner ─────────────────────────────────────────────────── */
+/* Spinner */
 .spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ── Toast ───────────────────────────────────────────────────── */
+/* Toast */
 #toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:.82rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100}
 #toast.show{opacity:1}
 </style>
@@ -151,10 +164,11 @@ main{flex:1;padding:20px;max-width:1280px;margin:0 auto;width:100%}
   </header>
 
   <main>
+    <!-- Search -->
     <div class="search-row">
-      <input id="sym-input" class="search-input" type="text" placeholder="Símbolo (ej. BTCUSDT, ETHUSDT, SOLUSDT)" value="BTCUSDT">
-      <select id="tf-select" class="calc-select" style="max-width:130px">
-        <option value="15m">15 minutos</option>
+      <input id="sym-input" class="search-input" type="text" placeholder="Símbolo (ej. BTCUSDT, ETHUSDT)" value="BTCUSDT">
+      <select id="tf-select" class="calc-select">
+        <option value="15m">15 min</option>
         <option value="1h" selected>1 hora</option>
         <option value="4h">4 horas</option>
         <option value="1d">1 día</option>
@@ -162,6 +176,26 @@ main{flex:1;padding:20px;max-width:1280px;margin:0 auto;width:100%}
       <button id="analyze-btn" class="btn-primary" onclick="analyze()">Analizar</button>
     </div>
 
+    <!-- CHART -->
+    <div class="chart-section">
+      <div class="chart-topbar">
+        <span class="chart-title" id="chart-sym-label">—</span>
+        <span id="live-badge">● EN ESPERA</span>
+        <div style="flex:1"></div>
+        <!-- Toggles -->
+        <label class="chart-toggle active" id="tog-ema9"><input type="checkbox" checked onchange="toggleSeries('ema9',this.checked,this.closest('.chart-toggle'))"><span style="color:#ff8c42">●</span> EMA9</label>
+        <label class="chart-toggle active" id="tog-ema21"><input type="checkbox" checked onchange="toggleSeries('ema21',this.checked,this.closest('.chart-toggle'))"><span style="color:#7b5bff">●</span> EMA21</label>
+        <label class="chart-toggle active" id="tog-ema50"><input type="checkbox" checked onchange="toggleSeries('ema50',this.checked,this.closest('.chart-toggle'))"><span style="color:#3b82f6">●</span> EMA50</label>
+        <label class="chart-toggle active" id="tog-ema200"><input type="checkbox" checked onchange="toggleSeries('ema200',this.checked,this.closest('.chart-toggle'))"><span style="color:#ffb800">●</span> EMA200</label>
+        <label class="chart-toggle active" id="tog-bb"><input type="checkbox" checked onchange="toggleBB(this.checked,this.closest('.chart-toggle'))"><span style="color:rgba(59,130,246,.8)">●</span> BB</label>
+      </div>
+      <div class="chart-wrap">
+        <div id="chart-main"></div>
+        <div class="chart-legend" id="chart-legend"></div>
+      </div>
+    </div>
+
+    <!-- Grid -->
     <div class="grid">
       <div id="left-col"></div>
       <div id="right-col"></div>
@@ -172,12 +206,9 @@ main{flex:1;padding:20px;max-width:1280px;margin:0 auto;width:100%}
 <div id="toast"></div>
 
 <script>
-// ── Auth (server-side) ────────────────────────────────────────────────────────
+// ── Auth ──────────────────────────────────────────────────────────────────────
 const SESSION_KEY = "cedge_auth";
-
-function authHeader() {
-  return { "x-access-key": sessionStorage.getItem(SESSION_KEY) || "" };
-}
+function authHeader() { return { "x-access-key": sessionStorage.getItem(SESSION_KEY) || "" }; }
 
 async function tryUnlock() {
   const pw = document.getElementById("pass-input").value.trim();
@@ -186,8 +217,7 @@ async function tryUnlock() {
   errEl.textContent = "";
   try {
     const r = await fetch("/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password: pw }),
     });
     const data = await r.json();
@@ -196,24 +226,15 @@ async function tryUnlock() {
       document.getElementById("lock").style.display = "none";
       document.getElementById("app").style.display = "flex";
       analyze();
-    } else {
-      errEl.textContent = "Contraseña incorrecta";
-    }
-  } catch {
-    errEl.textContent = "Error de conexión";
-  }
+    } else { errEl.textContent = "Contraseña incorrecta"; }
+  } catch { errEl.textContent = "Error de conexión"; }
 }
-
 function logout() {
+  if (wsConn) try { wsConn.close(); } catch {}
   sessionStorage.removeItem(SESSION_KEY);
   location.reload();
 }
-
-document.getElementById("pass-input").addEventListener("keydown", e => {
-  if (e.key === "Enter") tryUnlock();
-});
-
-// Check if already logged in this session
+document.getElementById("pass-input").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
 if (sessionStorage.getItem(SESSION_KEY)) {
   document.getElementById("lock").style.display = "none";
   document.getElementById("app").style.display = "flex";
@@ -222,96 +243,231 @@ if (sessionStorage.getItem(SESSION_KEY)) {
 // ── Utilities ─────────────────────────────────────────────────────────────────
 function fmtPrice(n) {
   if (!n && n !== 0) return "—";
-  return n >= 1 ? n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 })
-                : n.toFixed(8);
+  return n >= 1
+    ? n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 })
+    : n.toFixed(8);
 }
 function fmtBig(n) {
-  if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
-  if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
-  if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+  if (n >= 1e9) return (n/1e9).toFixed(2)+"B";
+  if (n >= 1e6) return (n/1e6).toFixed(2)+"M";
+  if (n >= 1e3) return (n/1e3).toFixed(1)+"K";
   return n.toFixed(2);
 }
 function toast(msg) {
   const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
+  t.textContent = msg; t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 2800);
 }
 
-// ── Technical Indicators ──────────────────────────────────────────────────────
-function calcRSI(closes, period = 14) {
-  if (closes.length < period + 1) return null;
-  let gains = 0, losses = 0;
-  for (let i = closes.length - period; i < closes.length; i++) {
-    const diff = closes[i] - closes[i - 1];
-    if (diff >= 0) gains += diff; else losses -= diff;
-  }
-  const avgG = gains / period, avgL = losses / period;
-  return avgL === 0 ? 100 : 100 - 100 / (1 + avgG / avgL);
+// ── Indicators ────────────────────────────────────────────────────────────────
+function calcRSI(closes, p=14) {
+  if (closes.length < p+1) return null;
+  let g=0,l=0;
+  for (let i=closes.length-p;i<closes.length;i++) { const d=closes[i]-closes[i-1]; if(d>=0)g+=d; else l-=d; }
+  const ag=g/p, al=l/p;
+  return al===0?100:100-100/(1+ag/al);
 }
-
 function calcEMA(closes, period) {
   if (closes.length < period) return null;
-  const k = 2 / (period + 1);
-  let ema = closes.slice(0, period).reduce((a, b) => a + b, 0) / period;
-  for (let i = period; i < closes.length; i++) ema = closes[i] * k + ema * (1 - k);
-  return ema;
+  const k=2/(period+1);
+  let e=closes.slice(0,period).reduce((a,b)=>a+b,0)/period;
+  for (let i=period;i<closes.length;i++) e=closes[i]*k+e*(1-k);
+  return e;
 }
-
 function calcMACD(closes) {
-  const ema12 = calcEMA(closes, 12);
-  const ema26 = calcEMA(closes, 26);
-  if (!ema12 || !ema26) return null;
-  return { macd: ema12 - ema26 };
+  const e12=calcEMA(closes,12), e26=calcEMA(closes,26);
+  if (!e12||!e26) return null;
+  return e12-e26;
+}
+function calcBB(closes, p=20, m=2) {
+  if (closes.length<p) return null;
+  const sl=closes.slice(-p);
+  const mean=sl.reduce((a,b)=>a+b,0)/p;
+  const std=Math.sqrt(sl.reduce((a,b)=>a+(b-mean)**2,0)/p);
+  return {upper:mean+m*std, middle:mean, lower:mean-m*std};
+}
+function calcStoch(highs,lows,closes,p=14) {
+  if(closes.length<p) return null;
+  const sl=lows.slice(-p),sh=highs.slice(-p);
+  const lo=Math.min(...sl),hi=Math.max(...sh);
+  if(hi===lo) return null;
+  return ((closes.at(-1)-lo)/(hi-lo))*100;
+}
+function calcATR(highs,lows,closes,p=14) {
+  if(closes.length<p+1) return null;
+  let trs=[];
+  for(let i=closes.length-p;i<closes.length;i++)
+    trs.push(Math.max(highs[i]-lows[i],Math.abs(highs[i]-closes[i-1]),Math.abs(lows[i]-closes[i-1])));
+  return trs.reduce((a,b)=>a+b,0)/p;
+}
+function calcSR(highs,lows,closes) {
+  const price=closes.at(-1);
+  const ph=(highs.at(-2)+lows.at(-2)+closes.at(-2))/3;
+  const r1=2*ph-lows.at(-2), r2=ph+(highs.at(-2)-lows.at(-2));
+  const s1=2*ph-highs.at(-2), s2=ph-(highs.at(-2)-lows.at(-2));
+  return {
+    resistances:[r1,r2].filter(v=>v>price).sort((a,b)=>a-b).slice(0,3),
+    supports:[s1,s2].filter(v=>v<price).sort((a,b)=>b-a).slice(0,3),
+    price,
+  };
 }
 
-function calcBB(closes, period = 20, multiplier = 2) {
-  if (closes.length < period) return null;
-  const slice = closes.slice(-period);
-  const mean = slice.reduce((a, b) => a + b, 0) / period;
-  const variance = slice.reduce((a, b) => a + (b - mean) ** 2, 0) / period;
-  const std = Math.sqrt(variance);
-  return { upper: mean + multiplier * std, middle: mean, lower: mean - multiplier * std };
+// ── Chart (Lightweight Charts v4) ─────────────────────────────────────────────
+let chartObj=null, candleS=null;
+let ema9S=null, ema21S=null, ema50S=null, ema200S=null;
+let bbUpperS=null, bbMidS=null, bbLowS=null;
+let wsConn=null;
+let lastEMA={e9:null,e21:null,e50:null,e200:null};
+let currentKlineTimes=[];
+
+function initChart() {
+  const el=document.getElementById("chart-main");
+  if (!el) return;
+  if (chartObj) { chartObj.remove(); chartObj=null; }
+
+  chartObj=LightweightCharts.createChart(el,{
+    width: el.clientWidth,
+    height: el.clientHeight,
+    layout:{background:{type:"solid",color:"#0f172a"},textColor:"#94a3b8",fontSize:11,fontFamily:"Inter,sans-serif"},
+    grid:{vertLines:{color:"#1e2d4a"},horzLines:{color:"#1e2d4a"}},
+    crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+    rightPriceScale:{borderColor:"#1e2d4a"},
+    timeScale:{borderColor:"#1e2d4a",timeVisible:true,secondsVisible:false},
+  });
+
+  candleS=chartObj.addCandlestickSeries({
+    upColor:"#00e5a0",downColor:"#ff4757",
+    borderUpColor:"#00e5a0",borderDownColor:"#ff4757",
+    wickUpColor:"#00e5a0",wickDownColor:"#ff4757",
+  });
+  ema9S  =chartObj.addLineSeries({color:"#ff8c42",lineWidth:1,lastValueVisible:false,priceLineVisible:false});
+  ema21S =chartObj.addLineSeries({color:"#7b5bff",lineWidth:1,lastValueVisible:false,priceLineVisible:false});
+  ema50S =chartObj.addLineSeries({color:"#3b82f6",lineWidth:1.5,lastValueVisible:false,priceLineVisible:false});
+  ema200S=chartObj.addLineSeries({color:"#ffb800",lineWidth:2,lastValueVisible:false,priceLineVisible:false});
+  bbUpperS=chartObj.addLineSeries({color:"rgba(59,130,246,.55)",lineWidth:1,lineStyle:LightweightCharts.LineStyle.Dashed,lastValueVisible:false,priceLineVisible:false});
+  bbMidS  =chartObj.addLineSeries({color:"rgba(59,130,246,.28)",lineWidth:1,lineStyle:LightweightCharts.LineStyle.Dotted,lastValueVisible:false,priceLineVisible:false});
+  bbLowS  =chartObj.addLineSeries({color:"rgba(59,130,246,.55)",lineWidth:1,lineStyle:LightweightCharts.LineStyle.Dashed,lastValueVisible:false,priceLineVisible:false});
+
+  new ResizeObserver(()=>{
+    if(chartObj) chartObj.applyOptions({width:el.clientWidth});
+  }).observe(el);
 }
 
-function calcStoch(highs, lows, closes, period = 14) {
-  if (closes.length < period) return null;
-  const sl = lows.slice(-period), sh = highs.slice(-period);
-  const lowest = Math.min(...sl), highest = Math.max(...sh);
-  if (highest === lowest) return null;
-  return ((closes.at(-1) - lowest) / (highest - lowest)) * 100;
-}
-
-function calcATR(highs, lows, closes, period = 14) {
-  if (closes.length < period + 1) return null;
-  let trs = [];
-  for (let i = closes.length - period; i < closes.length; i++) {
-    trs.push(Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1])));
+function calcEMAFull(closes,times,period){
+  if(closes.length<period) return [];
+  const k=2/(period+1);
+  let e=closes.slice(0,period).reduce((a,b)=>a+b,0)/period;
+  const out=[];
+  for(let i=period;i<closes.length;i++){
+    e=closes[i]*k+e*(1-k);
+    out.push({time:times[i],value:+e.toFixed(8)});
   }
-  return trs.reduce((a, b) => a + b, 0) / period;
+  return out;
+}
+function calcBBFull(closes,times,p=20,m=2){
+  const upper=[],mid=[],lower=[];
+  for(let i=p-1;i<closes.length;i++){
+    const sl=closes.slice(i-p+1,i+1);
+    const mn=sl.reduce((a,b)=>a+b,0)/p;
+    const std=Math.sqrt(sl.reduce((a,b)=>a+(b-mn)**2,0)/p);
+    const t=times[i];
+    upper.push({time:t,value:+(mn+m*std).toFixed(8)});
+    mid.push({time:t,value:+mn.toFixed(8)});
+    lower.push({time:t,value:+(mn-m*std).toFixed(8)});
+  }
+  return {upper,mid,lower};
 }
 
-function calcSR(highs, lows, closes) {
-  const price = closes.at(-1);
-  const pivotHigh = (highs.at(-2) + lows.at(-2) + closes.at(-2)) / 3;
-  const r1 = 2 * pivotHigh - lows.at(-2);
-  const r2 = pivotHigh + (highs.at(-2) - lows.at(-2));
-  const s1 = 2 * pivotHigh - highs.at(-2);
-  const s2 = pivotHigh - (highs.at(-2) - lows.at(-2));
-  const supports = [s1, s2].filter(v => v < price).sort((a, b) => b - a);
-  const resistances = [r1, r2].filter(v => v > price).sort((a, b) => a - b);
-  return { resistances: resistances.slice(0, 3), supports: supports.slice(0, 3), price };
+function updateChart(klines) {
+  if (!chartObj) initChart();
+  const times=klines.map(k=>Math.floor(parseInt(k[0])/1000));
+  const closes=klines.map(k=>parseFloat(k[4]));
+  currentKlineTimes=times;
+
+  candleS.setData(klines.map((k,i)=>({
+    time:times[i],
+    open:parseFloat(k[1]),high:parseFloat(k[2]),low:parseFloat(k[3]),close:parseFloat(k[4]),
+  })));
+
+  const e9=calcEMAFull(closes,times,9);
+  const e21=calcEMAFull(closes,times,21);
+  const e50=calcEMAFull(closes,times,50);
+  const e200=calcEMAFull(closes,times,200);
+  if(e9.length)  {ema9S.setData(e9);   lastEMA.e9  =e9.at(-1).value;}
+  if(e21.length) {ema21S.setData(e21);  lastEMA.e21 =e21.at(-1).value;}
+  if(e50.length) {ema50S.setData(e50);  lastEMA.e50 =e50.at(-1).value;}
+  if(e200.length){ema200S.setData(e200);lastEMA.e200=e200.at(-1).value;}
+
+  const bb=calcBBFull(closes,times);
+  bbUpperS.setData(bb.upper);
+  bbMidS.setData(bb.mid);
+  bbLowS.setData(bb.lower);
+
+  chartObj.timeScale().fitContent();
+  updateLegend();
 }
 
-// ── Render helpers ────────────────────────────────────────────────────────────
-function renderPriceHero(sym, price, stats) {
-  const pct = stats.priceChangePercent;
-  const up = pct >= 0;
+function updateLegend() {
+  document.getElementById("chart-legend").innerHTML=[
+    lastEMA.e9   ?`<span class="leg-item"><span style="color:#ff8c42">●</span> EMA9: ${fmtPrice(lastEMA.e9)}</span>`:"",
+    lastEMA.e21  ?`<span class="leg-item"><span style="color:#7b5bff">●</span> EMA21: ${fmtPrice(lastEMA.e21)}</span>`:"",
+    lastEMA.e50  ?`<span class="leg-item"><span style="color:#3b82f6">●</span> EMA50: ${fmtPrice(lastEMA.e50)}</span>`:"",
+    lastEMA.e200 ?`<span class="leg-item"><span style="color:#ffb800">●</span> EMA200: ${fmtPrice(lastEMA.e200)}</span>`:"",
+  ].join("");
+}
+
+function toggleSeries(name,visible,tog){
+  const map={ema9:ema9S,ema21:ema21S,ema50:ema50S,ema200:ema200S};
+  if(map[name]) map[name].applyOptions({visible});
+  tog.classList.toggle("active",visible);
+}
+function toggleBB(visible,tog){
+  [bbUpperS,bbMidS,bbLowS].forEach(s=>s&&s.applyOptions({visible}));
+  tog.classList.toggle("active",visible);
+}
+
+// ── WebSocket — Real-time Binance ─────────────────────────────────────────────
+function connectWS(sym,interval) {
+  if(wsConn){try{wsConn.close();}catch{} wsConn=null;}
+  const badge=document.getElementById("live-badge");
+  badge.textContent="● CONECTANDO…";badge.style.color="var(--yellow)";
+
+  wsConn=new WebSocket(`wss://stream.binance.com:9443/ws/${sym.toLowerCase()}@kline_${interval}`);
+
+  wsConn.onopen=()=>{badge.textContent="● EN VIVO";badge.style.color="var(--green)";};
+  wsConn.onclose=()=>{badge.textContent="● DESCONECTADO";badge.style.color="var(--muted)";};
+  wsConn.onerror=()=>{badge.textContent="● SIN STREAM";badge.style.color="var(--red)";};
+
+  wsConn.onmessage=(ev)=>{
+    const {k}=JSON.parse(ev.data);
+    const t=Math.floor(k.t/1000);
+    const close=parseFloat(k.c);
+
+    if(candleS) candleS.update({
+      time:t,open:parseFloat(k.o),high:parseFloat(k.h),low:parseFloat(k.l),close,
+    });
+
+    const ks={e9:2/10,e21:2/22,e50:2/51,e200:2/201};
+    const seriesMap={e9:ema9S,e21:ema21S,e50:ema50S,e200:ema200S};
+    Object.keys(ks).forEach(key=>{
+      if(lastEMA[key]!==null){
+        lastEMA[key]=close*ks[key]+lastEMA[key]*(1-ks[key]);
+        if(seriesMap[key]) seriesMap[key].update({time:t,value:+lastEMA[key].toFixed(8)});
+      }
+    });
+    updateLegend();
+  };
+}
+
+// ── Render cards ──────────────────────────────────────────────────────────────
+function renderPriceHero(sym,price,stats) {
+  const pct=stats.priceChangePercent;
+  const up=pct>=0;
   return `<div class="card">
-    <div class="price-hero">
+    <div class="card-body" style="padding:20px 18px">
       <div class="ph-sym">${sym.replace("USDT","")}/USDT</div>
       <div class="ph-price">$${fmtPrice(price)}</div>
-      <div class="ph-change ${up ? "up" : "dn"}">${up ? "+" : ""}${parseFloat(pct).toFixed(2)}% 24h</div>
+      <div class="ph-change ${up?"up":"dn"}">${up?"+":""}${parseFloat(pct).toFixed(2)}% 24h</div>
       <div class="ph-stats">
         <div class="ph-stat"><div class="ph-stat-label">Vol 24h</div><div class="ph-stat-val">${fmtBig(parseFloat(stats.volume))}</div></div>
         <div class="ph-stat"><div class="ph-stat-label">Máx 24h</div><div class="ph-stat-val">$${fmtPrice(parseFloat(stats.highPrice))}</div></div>
@@ -321,196 +477,154 @@ function renderPriceHero(sym, price, stats) {
   </div>`;
 }
 
-function indicatorSignal(name, val) {
-  if (name === "RSI") {
-    if (val > 70) return { cls: "sig-sell", text: "Sobrecomprado" };
-    if (val < 30) return { cls: "sig-buy", text: "Sobrevendido" };
-    return { cls: "sig-neutral", text: "Neutral" };
+function indSignal(name,val) {
+  if(name==="RSI"){
+    if(val>70) return {cls:"sig-sell",txt:"Sobrecomprado"};
+    if(val<30) return {cls:"sig-buy",txt:"Sobrevendido"};
+    return {cls:"sig-neutral",txt:"Neutral"};
   }
-  if (name === "MACD") return val > 0 ? { cls: "sig-buy", text: "Alcista" } : { cls: "sig-sell", text: "Bajista" };
-  if (name === "STOCH") {
-    if (val > 80) return { cls: "sig-sell", text: "Sobrecomprado" };
-    if (val < 20) return { cls: "sig-buy", text: "Sobrevendido" };
-    return { cls: "sig-neutral", text: "Neutral" };
+  if(name==="MACD") return val>0?{cls:"sig-buy",txt:"Alcista"}:{cls:"sig-sell",txt:"Bajista"};
+  if(name==="STOCH"){
+    if(val>80) return {cls:"sig-sell",txt:"Sobrecomprado"};
+    if(val<20) return {cls:"sig-buy",txt:"Sobrevendido"};
+    return {cls:"sig-neutral",txt:"Neutral"};
   }
-  return { cls: "", text: "" };
+  return {cls:"",txt:""};
 }
 
 function renderIndicators(ind) {
-  const items = [
-    { name: "RSI 14", val: ind.rsi?.toFixed(1) ?? "—", sig: ind.rsi ? indicatorSignal("RSI", ind.rsi) : null },
-    { name: "MACD", val: ind.macd?.toFixed(4) ?? "—", sig: ind.macd !== null ? indicatorSignal("MACD", ind.macd) : null },
-    { name: "Estocástico", val: ind.stoch?.toFixed(1) + "%" ?? "—", sig: ind.stoch ? indicatorSignal("STOCH", ind.stoch) : null },
-    { name: "ATR 14", val: fmtPrice(ind.atr), sig: null },
+  const items=[
+    {name:"RSI 14",val:ind.rsi?.toFixed(1)??"—",sig:ind.rsi?indSignal("RSI",ind.rsi):null},
+    {name:"MACD",val:ind.macd?.toFixed(5)??"—",sig:ind.macd!==null?indSignal("MACD",ind.macd):null},
+    {name:"Estocástico",val:ind.stoch!=null?ind.stoch.toFixed(1)+"%":"—",sig:ind.stoch!=null?indSignal("STOCH",ind.stoch):null},
+    {name:"ATR 14",val:fmtPrice(ind.atr),sig:null},
   ];
-  const rows = items.map(it => `<div class="ind-item">
-    <div class="ind-name">${it.name}</div>
-    <div class="ind-val">${it.val}</div>
-    ${it.sig ? `<div class="ind-sig ${it.sig.cls}">${it.sig.text}</div>` : ""}
-  </div>`).join("");
   return `<div class="card">
     <div class="card-header"><span class="card-title">Indicadores Técnicos</span></div>
-    <div class="card-body"><div class="ind-grid">${rows}</div></div>
+    <div class="card-body"><div class="ind-grid">${items.map(it=>`<div class="ind-item">
+      <div class="ind-name">${it.name}</div>
+      <div class="ind-val">${it.val}</div>
+      ${it.sig?`<div class="ind-sig ${it.sig.cls}">${it.sig.txt}</div>`:""}
+    </div>`).join("")}</div></div>
   </div>`;
 }
 
-function renderMovingAverages(ind, price) {
-  const mas = [
-    { name: "EMA 9",   val: ind.ema9   },
-    { name: "EMA 21",  val: ind.ema21  },
-    { name: "EMA 50",  val: ind.ema50  },
-    { name: "EMA 200", val: ind.ema200 },
-  ].filter(m => m.val);
-
-  const aboveCount = mas.filter(m => price > m.val).length;
-  const overallTag = aboveCount >= 3 ? "bullish" : aboveCount <= 1 ? "bearish" : "neutral";
-  const overallLabel = aboveCount >= 3 ? "ALCISTA" : aboveCount <= 1 ? "BAJISTA" : "NEUTRAL";
-
-  const goldenCross = ind.ema50 && ind.ema200 && ind.ema50 > ind.ema200;
-
-  const rows = mas.map(m => {
-    const pctDiff = ((price - m.val) / m.val * 100);
-    const above = price > m.val;
-    const sigBg = above ? "rgba(0,229,160,.12)" : "rgba(255,71,87,.1)";
-    const sigCol = above ? "var(--green)" : "var(--red)";
-    return `<div class="ma-row">
-      <span class="ma-name">${m.name}</span>
-      <span class="ma-price">$${fmtPrice(m.val)}</span>
-      <span class="ma-diff ${above ? "sig-buy" : "sig-sell"}">${above ? "+" : ""}${pctDiff.toFixed(2)}%</span>
-      <span class="ma-signal" style="background:${sigBg};color:${sigCol}">${above ? "SOBRE" : "BAJO"}</span>
-    </div>`;
-  }).join("");
-
-  const barPct = Math.round(aboveCount / 4 * 100);
-  const barColor = aboveCount >= 3 ? "var(--green)" : aboveCount <= 1 ? "var(--red)" : "var(--yellow)";
-
+function renderMovingAverages(ind,price){
+  const mas=[
+    {name:"EMA 9",val:ind.ema9},{name:"EMA 21",val:ind.ema21},
+    {name:"EMA 50",val:ind.ema50},{name:"EMA 200",val:ind.ema200},
+  ].filter(m=>m.val);
+  const abv=mas.filter(m=>price>m.val).length;
+  const tag=abv>=3?"bullish":abv<=1?"bearish":"neutral";
+  const lbl=abv>=3?"ALCISTA":abv<=1?"BAJISTA":"NEUTRAL";
+  const golden=ind.ema50&&ind.ema200&&ind.ema50>ind.ema200;
+  const barCol=abv>=3?"var(--green)":abv<=1?"var(--red)":"var(--yellow)";
   return `<div class="card">
-    <div class="card-header">
-      <span class="card-title">📊 Medias Móviles (EMA)</span>
-      <span class="tag tag-${overallTag}">${overallLabel}</span>
-    </div>
+    <div class="card-header"><span class="card-title">📊 Medias Móviles (EMA)</span><span class="tag tag-${tag}">${lbl}</span></div>
     <div class="card-body">
-      <!-- Score bar -->
       <div style="background:var(--surface);border-radius:8px;padding:12px;margin-bottom:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span style="font-size:.7rem;color:var(--muted);text-transform:uppercase;font-weight:600">Precio sobre ${aboveCount} de 4 medias</span>
-          <span class="tag tag-${overallTag}">${aboveCount}/4</span>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="font-size:.7rem;color:var(--muted);font-weight:600">Precio sobre ${abv} de ${mas.length} medias</span>
+          <span class="tag tag-${tag}">${abv}/${mas.length}</span>
         </div>
         <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
-          <div style="height:100%;width:${barPct}%;background:${barColor};border-radius:3px;transition:width .6s"></div>
+          <div style="height:100%;width:${Math.round(abv/4*100)}%;background:${barCol};border-radius:3px;transition:width .5s"></div>
         </div>
       </div>
-      <!-- Cross signal -->
-      ${ind.ema50 && ind.ema200 ? `<div style="background:var(--surface);border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+      ${ind.ema50&&ind.ema200?`<div style="background:var(--surface);border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:.72rem;color:var(--muted)">EMA 50 vs EMA 200</span>
-        <span style="font-size:.78rem;font-weight:700;color:${goldenCross ? "var(--green)" : "var(--red)"}">
-          ${goldenCross ? "✨ Golden Cross — Tendencia Alcista" : "☠️ Death Cross — Tendencia Bajista"}
+        <span style="font-size:.78rem;font-weight:700;color:${golden?"var(--green)":"var(--red)"}">
+          ${golden?"✨ Golden Cross — Alcista":"☠️ Death Cross — Bajista"}
         </span>
-      </div>` : ""}
-      <!-- MA rows -->
-      ${rows}
+      </div>`:""}
+      ${mas.map(m=>{
+        const pct=((price-m.val)/m.val*100);
+        const abv=price>m.val;
+        const bg=abv?"rgba(0,229,160,.12)":"rgba(255,71,87,.1)";
+        const col=abv?"var(--green)":"var(--red)";
+        return `<div class="ma-row">
+          <span class="ma-name">${m.name}</span>
+          <span class="ma-price">$${fmtPrice(m.val)}</span>
+          <span class="ma-diff ${abv?"sig-buy":"sig-sell"}">${abv?"+":""}${pct.toFixed(2)}%</span>
+          <span class="ma-signal" style="background:${bg};color:${col}">${abv?"SOBRE":"BAJO"}</span>
+        </div>`;
+      }).join("")}
     </div>
   </div>`;
 }
 
-function renderBollingerBands(ind, price) {
-  const bb = ind.bb;
-  if (!bb) return "";
-  const { upper, middle, lower } = bb;
-  const range = upper - lower;
-  const pctB = range > 0 ? ((price - lower) / range * 100) : 50;
-  const bandwidth = (range / middle * 100).toFixed(2);
-  const isSqueeze = parseFloat(bandwidth) < 3;
-
-  let bbTag, bbTagCls, bbDesc;
-  if (price > upper) {
-    bbTag = "SOBRE BANDA SUP."; bbTagCls = "bearish";
-    bbDesc = "El precio superó la banda superior. Señal de momentum fuerte o posible sobrecompra. Espera confirmación antes de actuar.";
-  } else if (price < lower) {
-    bbTag = "BAJO BANDA INF."; bbTagCls = "bullish";
-    bbDesc = "El precio rompió la banda inferior. Señal de sobreventa o pánico. Puede ser una zona de rebote.";
-  } else if (pctB > 70) {
-    bbTag = "ZONA ALTA"; bbTagCls = "bearish";
-    bbDesc = "Precio cerca de la banda superior. El mercado está caliente — precaución para nuevas compras.";
-  } else if (pctB < 30) {
-    bbTag = "ZONA BAJA"; bbTagCls = "bullish";
-    bbDesc = "Precio cerca de la banda inferior. Posible zona de interés para compras, confirmar con RSI.";
-  } else {
-    bbTag = "ZONA MEDIA"; bbTagCls = "neutral";
-    bbDesc = "Precio en la zona central de las bandas. Sin señal directional clara por parte de las BB.";
-  }
-
-  const dotLeft = Math.min(Math.max(pctB, 2), 98);
-  const dotColor = price > upper ? "var(--red)" : price < lower ? "var(--green)" : "var(--blue)";
-
+function renderBollingerBands(ind,price){
+  const bb=ind.bb;
+  if(!bb) return "";
+  const {upper,middle,lower}=bb;
+  const rng=upper-lower;
+  const pctB=rng>0?((price-lower)/rng*100):50;
+  const bw=(rng/middle*100).toFixed(2);
+  const squeeze=parseFloat(bw)<3;
+  let tag,tagCls,desc;
+  if(price>upper){tag="SOBRE BANDA SUP.";tagCls="bearish";desc="El precio rompió la banda superior. Momentum fuerte o sobrecompra — confirmar con RSI.";}
+  else if(price<lower){tag="BAJO BANDA INF.";tagCls="bullish";desc="El precio rompió la banda inferior. Posible sobreventa o pánico. Zona de posible rebote.";}
+  else if(pctB>70){tag="ZONA ALTA";tagCls="bearish";desc="Precio cerca de la banda superior — precaución para nuevas entradas largas.";}
+  else if(pctB<30){tag="ZONA BAJA";tagCls="bullish";desc="Precio cerca de la banda inferior — posible zona de interés para compras.";}
+  else{tag="ZONA MEDIA";tagCls="neutral";desc="Precio en zona central. Las BB no dan señal direccional clara en este momento.";}
+  const dotLeft=Math.min(Math.max(pctB,2),98);
+  const dotCol=price>upper?"var(--red)":price<lower?"var(--green)":"var(--blue)";
   return `<div class="card">
-    <div class="card-header">
-      <span class="card-title">📉 Bandas de Bollinger (20, 2)</span>
-      <span class="tag tag-${bbTagCls}">${bbTag}</span>
-    </div>
+    <div class="card-header"><span class="card-title">📉 Bandas de Bollinger (20, 2)</span><span class="tag tag-${tagCls}">${tag}</span></div>
     <div class="card-body">
-      <!-- Visual position bar -->
       <div style="background:var(--surface);border-radius:8px;padding:14px;margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted);margin-bottom:10px">
           <span>Banda Inferior<br><b style="color:var(--text)">$${fmtPrice(lower)}</b></span>
           <span style="text-align:center">Media 20<br><b style="color:var(--text)">$${fmtPrice(middle)}</b></span>
           <span style="text-align:right">Banda Superior<br><b style="color:var(--text)">$${fmtPrice(upper)}</b></span>
         </div>
-        <div style="position:relative;height:22px;background:linear-gradient(90deg,rgba(0,229,160,.15),rgba(59,130,246,.06),rgba(255,71,87,.15));border-radius:11px;border:1px solid var(--border)">
+        <div style="position:relative;height:22px;background:linear-gradient(90deg,rgba(0,229,160,.15),rgba(59,130,246,.05),rgba(255,71,87,.15));border-radius:11px;border:1px solid var(--border)">
           <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border)"></div>
-          <div style="position:absolute;left:${dotLeft}%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:${dotColor};border:2px solid white;box-shadow:0 0 6px ${dotColor}"></div>
+          <div style="position:absolute;left:${dotLeft}%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:${dotCol};border:2px solid white;box-shadow:0 0 6px ${dotCol}"></div>
         </div>
         <div style="text-align:center;margin-top:10px">
           <span style="font-family:'Space Grotesk';font-size:.9rem;font-weight:700">%B: ${pctB.toFixed(1)}%</span>
           <span style="font-size:.7rem;color:var(--muted);margin-left:8px">posición dentro de las bandas</span>
         </div>
       </div>
-      <!-- Bandwidth / Squeeze -->
       <div style="background:var(--surface);border-radius:8px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
         <div>
           <div style="font-size:.65rem;color:var(--muted);margin-bottom:2px;text-transform:uppercase">Ancho de Banda</div>
-          <div style="font-family:'Space Grotesk';font-weight:700;font-size:1rem">${bandwidth}%</div>
+          <div style="font-family:'Space Grotesk';font-weight:700;font-size:1rem">${bw}%</div>
         </div>
-        <span style="font-size:.74rem;font-weight:700;padding:5px 12px;border-radius:7px;background:${isSqueeze ? "rgba(255,184,0,.12)" : "rgba(0,229,160,.08)"};color:${isSqueeze ? "var(--yellow)" : "var(--green)"}">
-          ${isSqueeze ? "🔥 SQUEEZE — movimiento próximo" : "📊 Bandas normales"}
+        <span style="font-size:.74rem;font-weight:700;padding:5px 12px;border-radius:7px;background:${squeeze?"rgba(255,184,0,.12)":"rgba(0,229,160,.08)"};color:${squeeze?"var(--yellow)":"var(--green)"}">
+          ${squeeze?"🔥 SQUEEZE — movimiento próximo":"📊 Volatilidad normal"}
         </span>
       </div>
-      <!-- BB levels as S/R style -->
-      <div class="sr-row"><span class="sr-label sr-r">Banda Superior</span><span class="sr-price">$${fmtPrice(upper)}</span><span class="sr-dist sr-r">+${((upper - price) / price * 100).toFixed(2)}%</span></div>
-      <div class="sr-row"><span class="sr-label sr-cur">Media 20</span><span class="sr-price">$${fmtPrice(middle)}</span><span class="sr-dist sr-cur">${((middle - price) / price * 100).toFixed(2)}%</span></div>
-      <div class="sr-row" style="border:none"><span class="sr-label sr-s">Banda Inferior</span><span class="sr-price">$${fmtPrice(lower)}</span><span class="sr-dist sr-s">${((lower - price) / price * 100).toFixed(2)}%</span></div>
-      <!-- Interpretation -->
+      <div class="sr-row"><span class="sr-label sr-r">Banda Superior</span><span class="sr-price">$${fmtPrice(upper)}</span><span class="sr-dist sr-r">+${((upper-price)/price*100).toFixed(2)}%</span></div>
+      <div class="sr-row"><span class="sr-label sr-cur">Media 20</span><span class="sr-price">$${fmtPrice(middle)}</span><span class="sr-dist sr-cur">${((middle-price)/price*100).toFixed(2)}%</span></div>
+      <div class="sr-row" style="border:none"><span class="sr-label sr-s">Banda Inferior</span><span class="sr-price">$${fmtPrice(lower)}</span><span class="sr-dist sr-s">${((lower-price)/price*100).toFixed(2)}%</span></div>
       <div style="margin-top:14px;padding:12px;background:var(--surface);border-radius:8px;border-left:3px solid var(--blue)">
-        <p style="font-size:.78rem;color:var(--muted);line-height:1.6">${bbDesc}</p>
+        <p style="font-size:.78rem;color:var(--muted);line-height:1.6">${desc}</p>
       </div>
     </div>
   </div>`;
 }
 
-function renderSupportResistance(sr, sym) {
-  const price = sr.price;
-  const rRows = sr.resistances.slice(0, 3).map(v =>
-    `<div class="sr-row"><span class="sr-label sr-r">Resistencia</span><span class="sr-price">$${fmtPrice(v)}</span><span class="sr-dist sr-r">+${((v-price)/price*100).toFixed(2)}%</span></div>`
-  ).join("");
-  const sRows = sr.supports.slice(0, 3).map(v =>
-    `<div class="sr-row"><span class="sr-label sr-s">Soporte</span><span class="sr-price">$${fmtPrice(v)}</span><span class="sr-dist sr-s">${((v-price)/price*100).toFixed(2)}%</span></div>`
-  ).join("");
+function renderSR(sr){
+  const p=sr.price;
   return `<div class="card">
     <div class="card-header"><span class="card-title">🎯 Soporte & Resistencia</span></div>
     <div class="card-body">
-      <div class="sr-row"><span class="sr-label sr-cur">Precio actual</span><span class="sr-price">$${fmtPrice(price)}</span><span class="sr-dist sr-cur">0.00%</span></div>
-      ${rRows}${sRows}
+      <div class="sr-row"><span class="sr-label sr-cur">Precio actual</span><span class="sr-price">$${fmtPrice(p)}</span><span class="sr-dist sr-cur">0.00%</span></div>
+      ${sr.resistances.map(v=>`<div class="sr-row"><span class="sr-label sr-r">Resistencia</span><span class="sr-price">$${fmtPrice(v)}</span><span class="sr-dist sr-r">+${((v-p)/p*100).toFixed(2)}%</span></div>`).join("")}
+      ${sr.supports.map(v=>`<div class="sr-row"><span class="sr-label sr-s">Soporte</span><span class="sr-price">$${fmtPrice(v)}</span><span class="sr-dist sr-s">${((v-p)/p*100).toFixed(2)}%</span></div>`).join("")}
     </div>
   </div>`;
 }
 
-function renderSLTP(price) {
+function renderSLTP(price){
   return `<div class="card">
     <div class="card-header"><span class="card-title">⚖️ Calculadora SL / TP</span></div>
     <div class="card-body">
       <div class="calc-row">
         <input class="calc-input" id="entry-price" type="number" placeholder="Precio entrada" value="${price.toFixed(2)}">
-        <select class="calc-select" id="trade-dir">
+        <select class="calc-select" id="trade-dir" style="flex:1">
           <option value="long">LONG (Compra)</option>
           <option value="short">SHORT (Venta)</option>
         </select>
@@ -521,169 +635,145 @@ function renderSLTP(price) {
     </div>
   </div>`;
 }
-
-function calcSLTP() {
-  const entry = parseFloat(document.getElementById("entry-price").value);
-  const dir = document.getElementById("trade-dir").value;
-  const risk = parseFloat(document.getElementById("risk-pct").value) / 100;
-  if (!entry || !risk) return;
-  const sl = dir === "long" ? entry * (1 - risk) : entry * (1 + risk);
-  const tp1 = dir === "long" ? entry * (1 + risk * 1.5) : entry * (1 - risk * 1.5);
-  const tp2 = dir === "long" ? entry * (1 + risk * 3) : entry * (1 - risk * 3);
-  document.getElementById("sltp-result").innerHTML = `
+function calcSLTP(){
+  const entry=parseFloat(document.getElementById("entry-price").value);
+  const dir=document.getElementById("trade-dir").value;
+  const risk=parseFloat(document.getElementById("risk-pct").value)/100;
+  if(!entry||!risk) return;
+  const sl=dir==="long"?entry*(1-risk):entry*(1+risk);
+  const tp1=dir==="long"?entry*(1+risk*1.5):entry*(1-risk*1.5);
+  const tp2=dir==="long"?entry*(1+risk*3):entry*(1-risk*3);
+  document.getElementById("sltp-result").innerHTML=`
     <div class="calc-box"><div class="calc-box-label">Stop Loss</div><div class="calc-box-val sig-sell">$${fmtPrice(sl)}</div></div>
     <div class="calc-box"><div class="calc-box-label">Take Profit 1 (1.5R)</div><div class="calc-box-val sig-buy">$${fmtPrice(tp1)}</div></div>
     <div class="calc-box"><div class="calc-box-label">Take Profit 2 (3R)</div><div class="calc-box-val sig-buy">$${fmtPrice(tp2)}</div></div>
-    <div class="calc-box"><div class="calc-box-label">Riesgo por unidad</div><div class="calc-box-val">${(Math.abs(entry - sl)).toFixed(4)}</div></div>`;
+    <div class="calc-box"><div class="calc-box-label">Riesgo por unidad</div><div class="calc-box-val">$${Math.abs(entry-sl).toFixed(4)}</div></div>`;
 }
 
-function renderAIPanel() {
+function renderAIPanel(){
   return `<div class="ai-panel">
-    <div class="ai-header">
-      <div class="ai-dot"></div>
-      <span style="font-family:'Space Grotesk';font-weight:700;font-size:.95rem">Análisis IA — Claude</span>
-    </div>
-    <div class="ai-body" id="ai-body">
-      <div class="ai-placeholder">Presiona <b>Analizar</b> para obtener el análisis de IA</div>
-    </div>
+    <div class="ai-header"><div class="ai-dot"></div><span style="font-family:'Space Grotesk';font-weight:700;font-size:.95rem">Análisis IA — Claude</span></div>
+    <div class="ai-body" id="ai-body"><div style="text-align:center;padding:40px 0;color:var(--muted)">Presiona <b>Analizar</b> para obtener el análisis de IA</div></div>
   </div>`;
 }
 
-// ── Fetch & Analyze ───────────────────────────────────────────────────────────
-async function analyze() {
-  const sym = (document.getElementById("sym-input").value || "BTCUSDT").trim().toUpperCase();
-  const tf = document.getElementById("tf-select").value;
-  const btn = document.getElementById("analyze-btn");
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>';
+// ── Main analyze ──────────────────────────────────────────────────────────────
+async function analyze(){
+  const sym=(document.getElementById("sym-input").value||"BTCUSDT").trim().toUpperCase();
+  const tf=document.getElementById("tf-select").value;
+  const btn=document.getElementById("analyze-btn");
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
+  document.getElementById("chart-sym-label").textContent=sym+" · "+tf;
 
-  document.getElementById("left-col").innerHTML = `<div style="text-align:center;padding:60px 0;color:var(--muted)"><div class="spinner" style="width:32px;height:32px;border-width:3px"></div><p style="margin-top:16px">Cargando datos de ${sym}…</p></div>`;
-  document.getElementById("right-col").innerHTML = "";
+  document.getElementById("left-col").innerHTML=`<div style="text-align:center;padding:60px 0;color:var(--muted)"><div class="spinner" style="width:32px;height:32px;border-width:3px"></div><p style="margin-top:16px">Cargando ${sym}…</p></div>`;
+  document.getElementById("right-col").innerHTML="";
 
-  try {
-    // Binance — public API, no key needed
-    const [klineRes, statsRes] = await Promise.all([
+  try{
+    const [kRes,sRes]=await Promise.all([
       fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${tf}&limit=220`),
       fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${sym}`),
     ]);
-    if (!klineRes.ok || !statsRes.ok) throw new Error("Símbolo no encontrado o no disponible en Binance");
-    const klines = await klineRes.json();
-    const stats24h = await statsRes.json();
+    if(!kRes.ok||!sRes.ok) throw new Error("Símbolo no encontrado en Binance");
+    const klines=await kRes.json();
+    const stats=await sRes.json();
 
-    const opens  = klines.map(k => parseFloat(k[1]));
-    const highs  = klines.map(k => parseFloat(k[2]));
-    const lows   = klines.map(k => parseFloat(k[3]));
-    const closes = klines.map(k => parseFloat(k[4]));
-    const currentPrice = closes.at(-1);
+    const highs=klines.map(k=>parseFloat(k[2]));
+    const lows=klines.map(k=>parseFloat(k[3]));
+    const closes=klines.map(k=>parseFloat(k[4]));
+    const price=closes.at(-1);
 
-    const ind = {
-      rsi:   calcRSI(closes),
-      macd:  calcMACD(closes)?.macd ?? null,
-      stoch: calcStoch(highs, lows, closes),
-      atr:   calcATR(highs, lows, closes),
-      bb:    calcBB(closes, 20, 2),
-      ema9:  calcEMA(closes, 9),
-      ema21: calcEMA(closes, 21),
-      ema50: calcEMA(closes, 50),
-      ema200:calcEMA(closes, 200),
+    const ind={
+      rsi:calcRSI(closes),
+      macd:calcMACD(closes),
+      stoch:calcStoch(highs,lows,closes),
+      atr:calcATR(highs,lows,closes),
+      bb:calcBB(closes),
+      ema9:calcEMA(closes,9),
+      ema21:calcEMA(closes,21),
+      ema50:calcEMA(closes,50),
+      ema200:calcEMA(closes,200),
     };
-    const sr = calcSR(highs, lows, closes);
+    const sr=calcSR(highs,lows,closes);
 
-    // Build left column immediately
-    document.getElementById("left-col").innerHTML = [
-      renderPriceHero(sym, currentPrice, stats24h),
+    // Update chart
+    updateChart(klines);
+    connectWS(sym,tf);
+
+    // Left column
+    document.getElementById("left-col").innerHTML=[
+      renderPriceHero(sym,price,stats),
       renderIndicators(ind),
-      renderMovingAverages(ind, currentPrice),
-      renderBollingerBands(ind, currentPrice),
-      renderSupportResistance(sr, sym),
-      renderSLTP(currentPrice),
+      renderMovingAverages(ind,price),
+      renderBollingerBands(ind,price),
+      renderSR(sr),
+      renderSLTP(price),
     ].join("");
 
-    // Right column: AI panel placeholder while we fetch
-    document.getElementById("right-col").innerHTML = renderAIPanel();
-    document.getElementById("ai-body").innerHTML = `<div style="text-align:center;padding:40px 0;color:var(--muted)"><div class="spinner" style="width:28px;height:28px;border-width:3px;margin:0 auto"></div><p style="margin-top:14px">Consultando IA…</p></div>`;
+    // Right column with AI
+    document.getElementById("right-col").innerHTML=renderAIPanel();
+    document.getElementById("ai-body").innerHTML=`<div style="text-align:center;padding:40px 0;color:var(--muted)"><div class="spinner" style="width:28px;height:28px;border-width:3px;margin:0 auto"></div><p style="margin-top:14px">Consultando IA…</p></div>`;
 
-    await fetchAIAnalysis(sym, tf, currentPrice, ind, sr, stats24h);
-  } catch (err) {
-    document.getElementById("left-col").innerHTML = `<div style="padding:40px;text-align:center;color:var(--red)">${err.message}</div>`;
-    toast("Error: " + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Analizar";
+    await fetchAI(sym,tf,price,ind,sr,stats);
+  }catch(err){
+    document.getElementById("left-col").innerHTML=`<div style="padding:40px;text-align:center;color:var(--red)">${err.message}</div>`;
+    toast("Error: "+err.message);
+  }finally{
+    btn.disabled=false; btn.textContent="Analizar";
   }
 }
 
-async function fetchAIAnalysis(sym, tf, price, ind, sr, stats) {
-  const aiBody = document.getElementById("ai-body");
-  if (!aiBody) return;
+async function fetchAI(sym,tf,price,ind,sr,stats){
+  const aiBody=document.getElementById("ai-body");
+  if(!aiBody) return;
 
-  const maLines = [
-    ind.ema9   ? `EMA9=$${fmtPrice(ind.ema9)}` : "",
-    ind.ema21  ? `EMA21=$${fmtPrice(ind.ema21)}` : "",
-    ind.ema50  ? `EMA50=$${fmtPrice(ind.ema50)}` : "",
-    ind.ema200 ? `EMA200=$${fmtPrice(ind.ema200)}` : "",
+  const maLines=[
+    ind.ema9?`EMA9=$${fmtPrice(ind.ema9)}`:"",
+    ind.ema21?`EMA21=$${fmtPrice(ind.ema21)}`:"",
+    ind.ema50?`EMA50=$${fmtPrice(ind.ema50)}`:"",
+    ind.ema200?`EMA200=$${fmtPrice(ind.ema200)}`:"",
   ].filter(Boolean).join(", ");
+  const abvCount=[ind.ema9,ind.ema21,ind.ema50,ind.ema200].filter(v=>v&&price>v).length;
+  const cross=ind.ema50&&ind.ema200?(ind.ema50>ind.ema200?"Golden Cross (EMA50>EMA200)":"Death Cross (EMA50<EMA200)"):"No calculado";
+  const bbL=ind.bb?`BB_Upper=$${fmtPrice(ind.bb.upper)}, BB_Middle=$${fmtPrice(ind.bb.middle)}, BB_Lower=$${fmtPrice(ind.bb.lower)}, %B=${((price-ind.bb.lower)/(ind.bb.upper-ind.bb.lower)*100).toFixed(1)}%`:"No disponible";
+  const squeezeStr=ind.bb?((ind.bb.upper-ind.bb.lower)/ind.bb.middle*100<3?"SÍ — volatilidad comprimida, posible breakout":"NO — volatilidad normal"):"N/A";
 
-  const bbLines = ind.bb
-    ? `BB_Upper=$${fmtPrice(ind.bb.upper)}, BB_Middle=$${fmtPrice(ind.bb.middle)}, BB_Lower=$${fmtPrice(ind.bb.lower)}, %B=${((price - ind.bb.lower) / (ind.bb.upper - ind.bb.lower) * 100).toFixed(1)}%`
-    : "No disponible";
+  const prompt=`Eres un analista técnico cuantitativo experto. Analiza ${sym} en timeframe ${tf}.
 
-  const maAbove = [ind.ema9, ind.ema21, ind.ema50, ind.ema200].filter(v => v && price > v).length;
-  const crossStatus = ind.ema50 && ind.ema200 ? (ind.ema50 > ind.ema200 ? "Golden Cross (EMA50 > EMA200)" : "Death Cross (EMA50 < EMA200)") : "No calculado";
-
-  const prompt = `Eres un analista técnico cuantitativo experto. Proporciona un análisis técnico objetivo de ${sym} (timeframe ${tf}).
-
-DATOS DE MERCADO:
-- Precio actual: $${fmtPrice(price)}
-- Cambio 24h: ${parseFloat(stats.priceChangePercent).toFixed(2)}%
+DATOS:
+- Precio: $${fmtPrice(price)} | Cambio 24h: ${parseFloat(stats.priceChangePercent).toFixed(2)}%
 - Volumen 24h: $${fmtBig(parseFloat(stats.quoteVolume))}
 
-INDICADORES TÉCNICOS:
-- RSI(14): ${ind.rsi?.toFixed(1) ?? "N/A"}
-- MACD: ${ind.macd?.toFixed(6) ?? "N/A"}
-- Estocástico(14): ${ind.stoch?.toFixed(1) ?? "N/A"}%
-- ATR(14): ${fmtPrice(ind.atr)}
+INDICADORES:
+- RSI(14): ${ind.rsi?.toFixed(1)??"N/A"} | MACD: ${ind.macd?.toFixed(6)??"N/A"} | Estocástico: ${ind.stoch?.toFixed(1)??"N/A"}% | ATR: ${fmtPrice(ind.atr)}
 
-MEDIAS MÓVILES EXPONENCIALES:
-${maLines}
-- Precio sobre ${maAbove}/4 medias móviles
-- Estado de cruce: ${crossStatus}
+MEDIAS MÓVILES:
+${maLines} | Precio sobre ${abvCount}/4 medias | ${cross}
 
-BANDAS DE BOLLINGER (20, 2):
-${bbLines}
-- Squeeze detectado: ${ind.bb ? ((ind.bb.upper - ind.bb.lower) / ind.bb.middle * 100 < 3 ? "SÍ — posible movimiento fuerte próximo" : "NO — volatilidad normal") : "N/A"}
+BANDAS DE BOLLINGER (20,2):
+${bbL} | Squeeze: ${squeezeStr}
 
 NIVELES CLAVE:
-- Resistencias: ${sr.resistances.map(v => "$" + fmtPrice(v)).join(", ")}
-- Soportes: ${sr.supports.map(v => "$" + fmtPrice(v)).join(", ")}
+- Resistencias: ${sr.resistances.map(v=>"$"+fmtPrice(v)).join(", ")||"N/A"}
+- Soportes: ${sr.supports.map(v=>"$"+fmtPrice(v)).join(", ")||"N/A"}
 
-INSTRUCCIONES:
-1. Analiza la confluencia entre medias móviles y bandas de Bollinger — ¿están alineadas o hay divergencia?
-2. Interpreta el %B de las BB en contexto con el RSI
-3. Identifica el sesgo técnico predominante (alcista / bajista / lateral)
-4. Señala los niveles de precio más relevantes para las próximas horas
-5. Menciona cualquier patrón técnico notable
-6. Responde en español, máximo 220 palabras, sin recomendaciones directas de compra/venta`;
+Analiza la confluencia entre las medias móviles y las Bandas de Bollinger. Identifica el sesgo técnico, los niveles más relevantes y cualquier patrón notable. Responde en español, máximo 200 palabras, sin recomendaciones de compra/venta.`;
 
-  try {
-    const r = await fetch("/api/ai/analyze", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...authHeader() },
-      body: JSON.stringify({ prompt }),
+  try{
+    const r=await fetch("/api/ai/analyze",{
+      method:"POST",
+      headers:{"Content-Type":"application/json",...authHeader()},
+      body:JSON.stringify({prompt}),
     });
-    if (r.status === 401) {
-      aiBody.innerHTML = `<div style="color:var(--red);padding:20px;font-size:.85rem">Sesión expirada. Recarga la página.</div>`;
-      return;
-    }
-    const data = await r.json();
-    if (data.error) throw new Error(data.error);
-    const html = (data.text || "")
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    if(r.status===401){aiBody.innerHTML=`<div style="color:var(--red);padding:20px">Sesión expirada. Recarga la página.</div>`;return;}
+    const data=await r.json();
+    if(data.error) throw new Error(data.error);
+    const html=(data.text||"")
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
       .split("\n\n").filter(Boolean)
-      .map(p => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
-    aiBody.innerHTML = `<div class="ai-content">${html}</div>`;
-  } catch (e) {
-    aiBody.innerHTML = `<div style="color:var(--red);padding:20px;font-size:.85rem">Error al obtener análisis: ${e.message}</div>`;
+      .map(p=>`<p>${p.replace(/\n/g,"<br>")}</p>`).join("");
+    aiBody.innerHTML=`<div class="ai-content">${html}</div>`;
+  }catch(e){
+    aiBody.innerHTML=`<div style="color:var(--red);padding:20px;font-size:.85rem">Error: ${e.message}</div>`;
   }
 }
 </script>
